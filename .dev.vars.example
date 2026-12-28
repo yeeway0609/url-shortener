@@ -1,0 +1,2 @@
+# 複製成 .dev.vars，只在本機 wrangler dev 生效，不會部署上去
+DEV_SKIP_ACCESS=1
