@@ -20,21 +20,21 @@
 pnpm install
 cp .dev.vars.example .dev.vars   # 本機跳過 Access 驗證
 pnpm db:migrate:local
-pnpm build && pnpm dev:worker    # 打開 http://localhost:8787/admin
+pnpm dev                         # 打開 http://localhost:5173/admin
 ```
 
-改前端時可以另開 `pnpm dev`，`/admin/api` 會 proxy 到 Worker。
+前端和 Worker 都在同一個 `pnpm dev` 裡跑。
 
 ## 部署
 
-1. 建立 D1 資料庫，把印出來的 `database_id` 填進 `wrangler.jsonc`，再建資料表：
+1. 建立 D1 資料庫，把印出來的 `uuid` 填進 `cloudflare.config.ts` 的 `DB` 和 `package.json` 的 `db:migrate`、`db:migrate:local`，再建資料表：
 
    ```sh
-   pnpm wrangler d1 create shortlink
+   pnpm cf d1 create --name shortlink
    pnpm db:migrate
    ```
 
-2. 在 Cloudflare Zero Trust 為 `go.yeeway.dev/admin` 建立 Access 應用程式（只保護 `/admin` 開頭的路徑，不要保護整個網域，不然別人點短網址也要登入），把 AUD 填進 `wrangler.jsonc` 的 `ACCESS_AUD`。
+2. 在 Cloudflare Zero Trust 為 `go.yeeway.dev/admin` 建立 Access 應用程式（只保護 `/admin` 開頭的路徑，不要保護整個網域，不然別人點短網址也要登入），把 AUD 填進 `cloudflare.config.ts` 的 `ACCESS_AUD`。
 3. 部署：
 
    ```sh

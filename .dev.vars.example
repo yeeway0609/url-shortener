@@ -1,2 +1,2 @@
-# 複製成 .dev.vars，只在本機 wrangler dev 生效，不會部署上去
+# 複製成 .dev.vars，只在本機開發時生效，不會部署上去
 DEV_SKIP_ACCESS=1
