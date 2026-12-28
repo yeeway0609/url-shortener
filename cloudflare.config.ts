@@ -2,7 +2,7 @@ import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => ({
   worker: {
-    name: 'shortlink',
+    name: 'url-shortener',
     entrypoint: 'worker/index.ts',
     compatibilityDate: '2026-11-01',
 
@@ -18,7 +18,7 @@ export default defineConfig((ctx) => ({
     },
 
     env: {
-      DB: bindings.d1({ name: 'shortlink', id: '3fb7d09a-1973-48ef-b92b-5840552cda5e' }),
+      DB: bindings.d1({ name: 'url-shortener', id: 'a0283f1c-9236-4026-9349-a78f33506a75' }),
       ASSETS: bindings.assets(),
       ACCESS_TEAM_DOMAIN: bindings.text('https://yeeway.cloudflareaccess.com'),
       ACCESS_AUD: bindings.text('7432494f44187401010e3ddf84d2882f7e90e1e585c1c48fb2776762d2a54a6d'),

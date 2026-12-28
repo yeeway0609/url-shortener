@@ -74,7 +74,7 @@ export const deleteLink = (env: Env, slug: string) =>
 export async function fetchTitle(url: string): Promise<string> {
   try {
     const r = await fetch(url, {
-      headers: { 'user-agent': 'Mozilla/5.0 (compatible; shortlink-title-fetcher)', accept: 'text/html' },
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; url-shortener-title-fetcher)', accept: 'text/html' },
       redirect: 'follow',
       signal: AbortSignal.timeout(4000),
     });

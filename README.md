@@ -1,4 +1,4 @@
-# Shortlink
+# URL Shortener
 
 自架的短網址工具，跑在 Cloudflare Workers 上，網址長這樣：`go.yeeway.dev/abc12`。
 
@@ -30,7 +30,7 @@ pnpm dev                         # 打開 http://localhost:5173/admin
 1. 建立 D1 資料庫，把印出來的 `uuid` 填進 `cloudflare.config.ts` 的 `DB` 和 `package.json` 的 `db:migrate`、`db:migrate:local`，再建資料表：
 
    ```sh
-   pnpm cf d1 create --name shortlink
+   pnpm cf d1 create --name url-shortener
    pnpm db:migrate
    ```
 
