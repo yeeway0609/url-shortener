@@ -21,7 +21,7 @@ function onOpenAutoFocus(e: Event) {
         <DialogContent class="modal-box" :aria-describedby="undefined" @open-auto-focus="onOpenAutoFocus">
           <header class="modal-head">
             <DialogTitle class="modal-title">{{ title }}</DialogTitle>
-            <DialogClose class="icon-btn modal-close" aria-label="關閉"><XIcon /></DialogClose>
+            <DialogClose class="icon-btn modal-close" aria-label="Close"><XIcon /></DialogClose>
           </header>
           <div class="modal-content">
             <slot />

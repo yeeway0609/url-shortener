@@ -9,7 +9,7 @@ export async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...init, redirect: 'manual' });
   if (r.type === 'opaqueredirect') {
     location.reload();
-    throw new ApiError('請先登入', 401);
+    throw new ApiError('Sign in required', 401);
   }
   const d = (await r.json().catch(() => ({}))) as { error?: string };
   if (!r.ok) throw new ApiError(d.error ?? `HTTP ${r.status}`, r.status);

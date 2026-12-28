@@ -10,6 +10,6 @@ const isAdmin = path === '/admin' || path.startsWith('/admin/');
 
 <template>
   <AdminPage v-if="isAdmin" />
-  <Message v-else :icon="NotFoundIcon" title="找不到這個短網址" body="可能打錯了，或是連結已經被刪除" />
+  <Message v-else :icon="NotFoundIcon" title="Link not found" />
   <Toast />
 </template>

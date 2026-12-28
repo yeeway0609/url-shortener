@@ -10,7 +10,7 @@ let certs: { keys: AccessJwk[]; at: number } = { keys: [], at: 0 };
 async function getKeys(team: string, force = false): Promise<AccessJwk[]> {
   if (!force && certs.keys.length && Date.now() - certs.at < 3600_000) return certs.keys;
   const r = await fetch(`${team}/cdn-cgi/access/certs`);
-  if (!r.ok) throw new Error('無法取得 Access 公鑰');
+  if (!r.ok) throw new Error('Could not fetch Access keys');
   certs = { keys: (await r.json<{ keys?: AccessJwk[] }>()).keys ?? [], at: Date.now() };
   return certs.keys;
 }

@@ -4,7 +4,7 @@ import { currentToast } from '../lib/toast';
 </script>
 
 <template>
-  <ToastProvider :duration="2000" swipe-direction="up" label="通知">
+  <ToastProvider :duration="2000" swipe-direction="up" label="Notification">
     <ToastRoot v-if="currentToast" :key="currentToast.id" class="toast" :default-open="true">
       <ToastTitle>{{ currentToast.message }}</ToastTitle>
     </ToastRoot>

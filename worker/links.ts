@@ -18,8 +18,8 @@ export const SLUG_RE = /^[\p{L}\p{M}\p{N}_-]{1,64}$/u;
 export const normalizeSlug = (s: unknown) => String(s ?? '').normalize('NFC').trim();
 
 export function checkSlug(s: string): string | null {
-  if (!SLUG_RE.test(s)) return '代碼只能用文字、數字、- 和 _，最多 64 個字';
-  if (RESERVED.has(s.toLowerCase())) return '這個代碼是保留字';
+  if (!SLUG_RE.test(s)) return 'Slug can only contain letters, numbers, - and _ (max 64)';
+  if (RESERVED.has(s.toLowerCase())) return 'This slug is reserved';
   return null;
 }
 
@@ -32,14 +32,14 @@ export function randomSlug(len = 5): string {
 
 export function normalizeUrl(raw: unknown, selfHost: string): { url: string } | { error: string } {
   let s = String(raw ?? '').trim();
-  if (!s) return { error: '請輸入網址' };
+  if (!s) return { error: 'Enter a URL' };
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
   let u: URL;
-  try { u = new URL(s); } catch { return { error: '網址格式不對' }; }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return { error: '只接受 http 或 https 網址' };
-  if (!u.hostname.includes('.')) return { error: '網址格式不對' };
-  if (u.hostname === selfHost) return { error: '不能縮自己的短網址' };
-  if (u.href.length > 4096) return { error: '網址太長' };
+  try { u = new URL(s); } catch { return { error: 'Invalid URL' }; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return { error: 'URL must start with http or https' };
+  if (!u.hostname.includes('.')) return { error: 'Invalid URL' };
+  if (u.hostname === selfHost) return { error: 'Cannot shorten a link to this site' };
+  if (u.href.length > 4096) return { error: 'URL is too long' };
   return { url: u.href };
 }
 

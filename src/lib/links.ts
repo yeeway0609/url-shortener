@@ -19,13 +19,13 @@ export const deleteLink = (slug: string) => postJSON<{ ok: true }>('/admin/api/l
 export async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast('已複製');
+    toast('Copied');
   } catch {
-    toast('複製失敗');
+    toast('Copy failed');
   }
 }
 
 export const displayUrl = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
-const dateFmt = new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'numeric', day: 'numeric' });
+const dateFmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 export const fmtDate = (t: number) => dateFmt.format(t);

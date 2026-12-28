@@ -27,5 +27,5 @@ export function qrPng(text: string, size = 1024): Promise<Blob> {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#000';
   data.forEach((row, y) => row.forEach((on, x) => { if (on) ctx.fillRect(x * scale, y * scale, scale, scale); }));
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG 產生失敗'))), 'image/png'));
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png'));
 }

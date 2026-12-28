@@ -7,8 +7,8 @@ export const admin = new Hono<AppEnv>();
 
 admin.use('*', async (c, next) => {
   if (c.env.DEV_SKIP_ACCESS !== '1') {
-    if (!accessConfigured(c.env)) return c.json({ error: '後台尚未設定 Cloudflare Access' }, 503);
-    if (!(await verifyAccess(c.req.raw, c.env))) return c.json({ error: '未通過 Cloudflare Access 驗證' }, 401);
+    if (!accessConfigured(c.env)) return c.json({ error: 'Cloudflare Access is not configured' }, 503);
+    if (!(await verifyAccess(c.req.raw, c.env))) return c.json({ error: 'Unauthorized' }, 401);
   }
   // 寫入類請求只收 JSON：跨站送 JSON 需要 CORS 預檢，而這裡不回 CORS 標頭，所以擋得掉跨站請求
   if (c.req.method === 'POST' && !(c.req.header('content-type') ?? '').startsWith('application/json')) return c.json({ error: 'bad request' }, 415);
@@ -37,14 +37,14 @@ admin.post('/links', async (c) => {
   const title = await fetchTitle(n.url);
   if (custom) {
     const l = await insertLink(c.env, { slug: custom, url: n.url, title });
-    return l ? c.json(linkOut(c, l)) : c.json({ error: `「${custom}」已經被用掉了` }, 409);
+    return l ? c.json(linkOut(c, l)) : c.json({ error: `"${custom}" is already taken` }, 409);
   }
   // 隨機代碼撞到就重抽，越抽越長
   for (let i = 0; i < 6; i++) {
     const l = await insertLink(c.env, { slug: randomSlug(5 + Math.floor(i / 2)), url: n.url, title });
     if (l) return c.json(linkOut(c, l));
   }
-  return c.json({ error: '產生代碼失敗，請再試一次' }, 500);
+  return c.json({ error: 'Could not generate a slug. Try again.' }, 500);
 });
 
 admin.post('/links/update', async (c) => {
@@ -53,7 +53,7 @@ admin.post('/links/update', async (c) => {
   const n = normalizeUrl(body.url, new URL(c.req.url).hostname);
   if ('error' in n) return c.json({ error: n.error }, 400);
   const l = await updateLink(c.env, slug, n.url, await fetchTitle(n.url));
-  return l ? c.json(linkOut(c, l)) : c.json({ error: '找不到這條連結' }, 404);
+  return l ? c.json(linkOut(c, l)) : c.json({ error: 'Link not found' }, 404);
 });
 
 admin.post('/links/delete', async (c) => {

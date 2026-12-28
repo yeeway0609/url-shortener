@@ -33,6 +33,7 @@ const filtered = computed(() => {
   if (!q) return links.value;
   return links.value.filter((l) => [l.slug, l.url, l.title].some((s) => s.toLowerCase().includes(q)));
 });
+const count = (n: number, unit: string) => `${n.toLocaleString('en-US')} ${unit}${n === 1 ? '' : 's'}`;
 const totalClicks = computed(() => links.value.reduce((n, l) => n + l.clicks, 0));
 
 async function load() {
@@ -88,7 +89,7 @@ async function saveEdit() {
     links.value = links.value.map((x) => (x.slug === updated.slug ? updated : x));
     if (created.value?.slug === updated.slug) created.value = updated;
     editing.value = null;
-    toast('已更新目的網址');
+    toast('Saved');
   } catch (e) {
     toast((e as Error).message);
   } finally {
@@ -97,12 +98,12 @@ async function saveEdit() {
 }
 
 async function remove(l: ShortLink) {
-  if (!confirm(`要刪除 ${host}/${l.slug} 嗎？刪除後這條短網址就會失效。`)) return;
+  if (!confirm(`Delete ${host}/${l.slug}?`)) return;
   try {
     await deleteLink(l.slug);
     links.value = links.value.filter((x) => x.slug !== l.slug);
     if (created.value?.slug === l.slug) created.value = null;
-    toast('已刪除');
+    toast('Deleted');
   } catch (e) {
     toast((e as Error).message);
   }
@@ -113,34 +114,34 @@ async function remove(l: ShortLink) {
   <main class="page">
     <header class="hero">
       <p class="eyebrow">{{ host }}</p>
-      <h1 class="large-title">短網址</h1>
-      <p v-if="!loading && !loadError" class="subtitle">{{ links.length }} 條連結 · 共 {{ totalClicks.toLocaleString() }} 次點擊</p>
+      <h1 class="large-title">Short links</h1>
+      <p v-if="!loading && !loadError" class="subtitle">{{ count(links.length, 'link') }} · {{ count(totalClicks, 'click') }}</p>
     </header>
 
     <section class="card create">
       <form class="create-form" @submit.prevent="submit">
-        <label class="label" for="url">長網址</label>
-        <input id="url" ref="urlInput" v-model="url" class="field" type="text" inputmode="url" autocomplete="off"
-          autocapitalize="off" spellcheck="false" placeholder="https://example.com/很長的網址" autofocus />
-        <label class="label" for="slug">自訂代碼<span class="optional">選填，空白會自動產生</span></label>
+        <label class="label" for="url">URL<span class="required" aria-hidden="true">*</span></label>
+        <input id="url" required ref="urlInput" v-model="url" class="field" type="text" inputmode="url" autocomplete="off"
+          autocapitalize="off" spellcheck="false" placeholder="https://example.com/page" autofocus />
+        <label class="label" for="slug">Slug</label>
         <div class="slug-field">
           <span class="slug-prefix">{{ host }}/</span>
           <input id="slug" v-model="slug" class="field" type="text" autocomplete="off" autocapitalize="off"
-            spellcheck="false" maxlength="64" placeholder="abc123 或 個人網站" />
+            spellcheck="false" maxlength="64" placeholder="my-link" aria-describedby="slug-hint" />
         </div>
+        <p id="slug-hint" class="hint">Chinese characters are supported.</p>
         <button class="btn lg block" type="submit" :disabled="creating || !url.trim()">
-          {{ creating ? '產生中…' : '縮短網址' }}
+          {{ creating ? 'Shortening…' : 'Shorten' }}
         </button>
       </form>
 
       <div v-if="created" class="result">
         <div class="result-main">
-          <p class="label">已複製你的短網址</p>
           <a class="result-url" :href="created.shortUrl" target="_blank" rel="noreferrer">{{ displayUrl(created.shortUrl) }}</a>
           <p class="result-dest">{{ created.title || displayUrl(created.url) }}</p>
           <div class="result-actions">
-            <button class="btn" type="button" @click="copy(created.shortUrl)"><CopyIcon />複製</button>
-            <button class="btn gray" type="button" @click="startOver">再縮一個</button>
+            <button class="btn" type="button" @click="copy(created.shortUrl)"><CopyIcon />Copy</button>
+            <button class="btn gray" type="button" @click="startOver">New link</button>
           </div>
         </div>
         <QrPanel :text="created.shortUrl" :name="created.slug" />
@@ -148,17 +149,17 @@ async function remove(l: ShortLink) {
     </section>
 
     <div class="list-head">
-      <h2 class="section-title">所有連結</h2>
+      <h2 class="section-title">Links</h2>
       <label class="search">
         <SearchIcon />
-        <input v-model="query" type="search" placeholder="搜尋" aria-label="搜尋連結" />
+        <input v-model="query" type="search" placeholder="Search" aria-label="Search links" />
       </label>
     </div>
 
     <div class="list">
-      <div v-if="loading" class="empty">載入中…</div>
+      <div v-if="loading" class="empty">Loading…</div>
       <div v-else-if="loadError" class="empty">{{ loadError }}</div>
-      <div v-else-if="!filtered.length" class="empty">{{ query ? '沒有符合的連結' : '還沒有任何短網址' }}</div>
+      <div v-else-if="!filtered.length" class="empty">{{ query ? 'No results' : 'No links yet' }}</div>
       <div v-for="l in filtered" :key="l.slug" class="list-row link-row">
         <div class="list-text">
           <a class="link-short" :href="l.shortUrl" target="_blank" rel="noreferrer">{{ host }}/{{ l.slug }}</a>
@@ -167,31 +168,30 @@ async function remove(l: ShortLink) {
             <a class="dest" :href="l.url" target="_blank" rel="noreferrer" :title="l.url">{{ displayUrl(l.url) }}<ExternalIcon /></a>
           </div>
           <div class="list-detail meta">
-            <span class="clicks"><ClickIcon />{{ l.clicks.toLocaleString() }} 次</span>
-            <span>{{ fmtDate(l.createdAt) }} 建立</span>
+            <span class="clicks"><ClickIcon />{{ count(l.clicks, 'click') }}</span>
+            <span>{{ fmtDate(l.createdAt) }}</span>
           </div>
         </div>
         <div class="row-actions">
-          <button class="icon-btn" type="button" aria-label="複製" title="複製" @click="copy(l.shortUrl)"><CopyIcon /></button>
+          <button class="icon-btn" type="button" aria-label="Copy" title="Copy" @click="copy(l.shortUrl)"><CopyIcon /></button>
           <button class="icon-btn" type="button" aria-label="QR code" title="QR code" @click="qrLink = l"><QrIcon /></button>
-          <button class="icon-btn" type="button" aria-label="修改目的網址" title="修改目的網址" @click="startEdit(l)"><PencilIcon /></button>
-          <button class="icon-btn danger" type="button" aria-label="刪除" title="刪除" @click="remove(l)"><TrashIcon /></button>
+          <button class="icon-btn" type="button" aria-label="Edit" title="Edit" @click="startEdit(l)"><PencilIcon /></button>
+          <button class="icon-btn danger" type="button" aria-label="Delete" title="Delete" @click="remove(l)"><TrashIcon /></button>
         </div>
       </div>
     </div>
 
-    <Modal v-model:open="editOpen" title="修改目的網址">
+    <Modal v-model:open="editOpen" title="Edit link">
       <form v-if="editing" id="edit-form" @submit.prevent="saveEdit">
         <p class="edit-short">{{ host }}/{{ editing.slug }}</p>
-        <label class="label" for="edit-url">目的網址</label>
-        <input id="edit-url" v-model="editUrl" class="field" type="text" inputmode="url" autocomplete="off"
+        <label class="label" for="edit-url">URL<span class="required" aria-hidden="true">*</span></label>
+        <input id="edit-url" required v-model="editUrl" class="field" type="text" inputmode="url" autocomplete="off"
           autocapitalize="off" spellcheck="false" autofocus />
-        <p class="edit-note">短網址和 QR code 都不會變，之後點進來的人會被帶到新網址。</p>
       </form>
       <template #footer>
-        <button class="btn gray" type="button" @click="editing = null">取消</button>
+        <button class="btn gray" type="button" @click="editing = null">Cancel</button>
         <button class="btn" type="submit" form="edit-form" :disabled="saving || !editUrl.trim() || editUrl.trim() === editing?.url">
-          {{ saving ? '儲存中…' : '儲存' }}
+          {{ saving ? 'Saving…' : 'Save' }}
         </button>
       </template>
     </Modal>
@@ -210,7 +210,8 @@ async function remove(l: ShortLink) {
 .create-form { display: flex; flex-direction: column; }
 .label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 0 6px; }
 .label + .field, .label + .slug-field { margin-bottom: 16px; }
-.optional { font-weight: 400; color: var(--text-3); margin-left: 6px; }
+.hint { margin: -10px 0 16px; font-size: 13px; color: var(--text-2); }
+.required { color: var(--danger); margin-left: 2px; }
 .slug-field { display: flex; align-items: center; border-radius: var(--radius-sm); background: var(--fill); }
 .slug-field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .slug-prefix { padding-left: 14px; color: var(--text-2); white-space: nowrap; }
@@ -241,7 +242,6 @@ async function remove(l: ShortLink) {
 .row-actions { display: flex; flex: none; }
 
 .edit-short { margin: 0 0 16px; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
-.edit-note { margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
 .qr-modal { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
 .qr-modal :deep(.qr-img) { width: 240px; height: 240px; }
 .qr-caption { margin: 12px 0 0; font-weight: 600; }

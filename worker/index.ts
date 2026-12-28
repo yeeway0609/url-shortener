@@ -39,6 +39,6 @@ app.notFound((c) => {
   return c.env.ASSETS.fetch(c.req.raw);
 });
 
-app.onError((e, c) => c.json({ error: e.message || '伺服器錯誤' }, 500));
+app.onError((e, c) => c.json({ error: e.message || 'Server error' }, 500));
 
 export default app;

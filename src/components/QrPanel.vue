@@ -21,7 +21,7 @@ const saveSvg = () => save(new Blob([svg.value], { type: 'image/svg+xml' }), 'sv
 
 <template>
   <div class="qr">
-    <div class="qr-img" role="img" :aria-label="`${text} 的 QR code`" v-html="svg" />
+    <div class="qr-img" role="img" :aria-label="`QR code for ${text}`" v-html="svg" />
     <div class="qr-actions">
       <button class="btn tinted" type="button" @click="savePng"><DownloadIcon />PNG</button>
       <button class="btn gray" type="button" @click="saveSvg"><DownloadIcon />SVG</button>
