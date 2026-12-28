@@ -120,7 +120,7 @@ async function remove(l: ShortLink) {
 
     <section class="card create">
       <form class="create-form" @submit.prevent="submit">
-        <label class="label" for="url">URL<span class="required" aria-hidden="true">*</span></label>
+        <label class="label" for="url">Target URL<span class="required" aria-hidden="true">*</span></label>
         <input id="url" required ref="urlInput" v-model="url" class="field" type="text" inputmode="url" autocomplete="off"
           autocapitalize="off" spellcheck="false" placeholder="https://example.com/page" autofocus />
         <label class="label" for="slug">Slug</label>
@@ -129,7 +129,7 @@ async function remove(l: ShortLink) {
           <input id="slug" v-model="slug" class="field" type="text" autocomplete="off" autocapitalize="off"
             spellcheck="false" maxlength="64" placeholder="my-link" aria-describedby="slug-hint" />
         </div>
-        <p id="slug-hint" class="hint">Chinese characters are supported.</p>
+        <p id="slug-hint" class="hint">Chinese characters are supported, e.g. {{ host }}/我的連結</p>
         <button class="btn lg block" type="submit" :disabled="creating || !url.trim()">
           {{ creating ? 'Shortening…' : 'Shorten' }}
         </button>
@@ -184,7 +184,7 @@ async function remove(l: ShortLink) {
     <Modal v-model:open="editOpen" title="Edit link">
       <form v-if="editing" id="edit-form" @submit.prevent="saveEdit">
         <p class="edit-short">{{ host }}/{{ editing.slug }}</p>
-        <label class="label" for="edit-url">URL<span class="required" aria-hidden="true">*</span></label>
+        <label class="label" for="edit-url">Target URL<span class="required" aria-hidden="true">*</span></label>
         <input id="edit-url" required v-model="editUrl" class="field" type="text" inputmode="url" autocomplete="off"
           autocapitalize="off" spellcheck="false" autofocus />
       </form>
