@@ -1,22 +1,21 @@
 # URL Shortener
 
-自架的短網址服務，用來取代 Bitly。跑在 Cloudflare Workers 上，短網址長這樣：`go.yeeway.dev/abc12`。
+取代 [TinyURL](https://tinyurl.com) 或 [Bitly](https://bitly.com) 的自架短網址服務
 
 ## Tech Stack
 
 - **Frontend**：Vue 3、TypeScript、Vite、Reka UI
 - **Backend**：Cloudflare Workers、Hono、TypeScript
 - **Database**：Cloudflare D1（SQLite）
-- **Auth**：Cloudflare Access（Zero Trust），Worker 端再驗證一次 JWT
+- **Auth**：Cloudflare Access（Zero Trust）
 
 ## 功能
 
-- 自訂短網址代碼，支援中文（例如 `go.yeeway.dev/個人網站`），留空就自動產生
-- 隨時修改目的網址，短網址和 QR code 不變
+- 自訂 slug，支援中文（例如 `go.yeeway.dev/個人網站`），留空就自動產生
+- 隨時修改 target URL，短網址和 QR code 不變
 - 產生 QR code，可以下載 PNG 或 SVG
 - 統計每條連結的點擊次數和最後點擊時間
-- 自動抓取目標網頁的標題
-- 後台 `/admin` 需要登入，點短網址不用
+- 自動抓取 target URL 的網頁標題
 
 ## 本機開發
 
